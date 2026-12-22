@@ -1,0 +1,296 @@
+
+@import 'tailwindcss';
+
+/* ==========================================
+   BRIEFREADY - GLOBAL THEME SYSTEM
+   Neon Purple + Cyber Cyan + Neon Green
+========================================== */
+
+/* LIGHT THEME */
+:root {
+  color-scheme: light;
+
+  --bg-primary: #F7F3FF;
+  --bg-card: #FFFFFF;
+  --bg-secondary: #F2EEFA;
+
+  --primary: #7138F5;
+  --primary-hover: #5925D5;
+  --primary-soft: #EAE2FF;
+
+  --accent: #00C9E8;
+  --accent-soft: #DDF9FF;
+
+  --neon-green: #9BEF00;
+  --neon-green-soft: #EDFFC2;
+
+  --text-primary: #30204F;
+  --text-secondary: #655879;
+  --text-muted: #817692;
+
+  --border: #E3DDF2;
+  --input-bg: #FFFFFF;
+
+  --success-bg: #DCFCE7;
+  --success-text: #166534;
+
+  --warning-bg: #FEF3C7;
+  --warning-text: #92400E;
+
+  --danger-bg: #FEE2E2;
+  --danger-text: #991B1B;
+
+  --info-bg: #DDF9FF;
+  --info-text: #08758A;
+
+  --shadow: 0 8px 30px rgba(48, 32, 79, 0.08);
+}
+
+/* DARK THEME */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-primary: #151127;
+  --bg-card: #211B35;
+  --bg-secondary: #302743;
+
+  --primary: #986BFF;
+  --primary-hover: #B18BFF;
+  --primary-soft: #38265D;
+
+  --accent: #00DDF5;
+  --accent-soft: #164452;
+
+  --neon-green: #B7FF3C;
+  --neon-green-soft: #35451C;
+
+  --text-primary: #F7F3FF;
+  --text-secondary: #C5BADB;
+  --text-muted: #A69BBE;
+
+  --border: #423957;
+  --input-bg: #302743;
+
+  --success-bg: #153C2B;
+  --success-text: #86EFAC;
+
+  --warning-bg: #493719;
+  --warning-text: #FCD34D;
+
+  --danger-bg: #4A252B;
+  --danger-text: #FCA5A5;
+
+  --info-bg: #164452;
+  --info-text: #67E8F9;
+
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
+}
+
+/* ==========================================
+   GLOBAL BASE STYLES
+========================================== */
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--bg-primary);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 420px;
+  min-height: 100vh;
+  margin: 0;
+
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  background: var(--bg-primary);
+  color: var(--text-primary);
+
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   FORM ELEMENTS
+========================================== */
+
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+input,
+textarea,
+select {
+  color: var(--text-primary);
+  background-color: var(--input-bg);
+  border-color: var(--border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.9;
+}
+
+textarea {
+  line-height: 1.8;
+}
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 20px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ==========================================
+   TEXT SELECTION
+========================================== */
+
+::selection {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+/* ==========================================
+   THEME UTILITY CLASSES
+========================================== */
+
+.br-page {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.br-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.br-secondary {
+  background: var(--bg-secondary);
+}
+
+.br-primary-button {
+  background: var(--primary);
+  color: #FFFFFF;
+  border: none;
+  transition: background-color 0.2s ease;
+}
+
+.br-primary-button:hover {
+  background: var(--primary-hover);
+}
+
+.br-text-primary {
+  color: var(--text-primary);
+}
+
+.br-text-secondary {
+  color: var(--text-secondary);
+}
+
+.br-accent {
+  color: var(--accent);
+}
+
+/* ==========================================
+   NEON GREEN ACCENTS
+========================================== */
+
+.br-neon-accent {
+  color: var(--neon-green);
+  text-shadow: 0 0 12px var(--neon-green-soft);
+}
+
+.br-neon-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow:
+    0 0 8px var(--neon-green),
+    0 0 18px var(--neon-green);
+}
+
+.br-neon-border {
+  border-color: var(--neon-green);
+}
+
+/* ==========================================
+   ACCESSIBILITY AND INTERACTIONS
+========================================== */
+
+button,
+a {
+  letter-spacing: 0.01em;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline-offset: 4px;
+}
+
+/* Smooth theme transitions */
+html,
+body,
+button,
+input,
+textarea,
+select {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+#client-request {
+  font-size: 24px !important;
+}

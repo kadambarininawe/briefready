@@ -1,0 +1,200 @@
+
+<main class="mx-auto max-w-[1600px] px-4 pb-12 pt-8 sm:px-6 lg:px-10">
+
+  <!-- PAGE HEADER -->
+  <div class="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <p class="text-xl font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+        Your project snapshot
+      </p>
+
+      <h1 class="mt-2 text-5xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-[56px]">
+        Review the request
+      </h1>
+
+      <p class="mt-3 text-xl leading-relaxed text-[var(--text-secondary)]">
+        Saved on this device only. Clearing browser data will remove it.
+      </p>
+    </div>
+
+    <p class="max-w-md text-xl font-medium leading-relaxed text-[var(--text-secondary)] lg:text-right">
+      Edit the draft before sharing it with your team.
+    </p>
+  </div>
+
+  <!-- STORAGE WARNING -->
+  @if (storageWarning(); as message) {
+    <div
+      class="mb-5 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-xl font-semibold text-amber-900"
+      role="status"
+    >
+      <span class="text-2xl" aria-hidden="true">⚠️</span>
+      <p>{{ message }}</p>
+    </div>
+  }
+
+  <!-- AI UNAVAILABLE WARNING -->
+  @if (!result().meta.usedAI) {
+    <div
+      class="mb-5 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-xl font-semibold text-amber-900"
+      role="status"
+    >
+      <span class="text-2xl" aria-hidden="true">⚠️</span>
+      <p>Basic analysis only (AI unavailable).</p>
+    </div>
+  }
+
+  <!-- TOP SECTION: ORIGINAL REQUEST + REQUEST REVIEW -->
+  <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+
+    <!-- ORIGINAL CLIENT REQUEST -->
+    <aside
+      class="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow)] sm:p-8"
+    >
+      <div class="mb-5">
+        <div class="flex items-center gap-3">
+          <span
+            class="flex size-11 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-2xl"
+            aria-hidden="true"
+          >
+            📄
+          </span>
+
+          <h2 class="text-[28px] font-bold text-[var(--text-primary)]">
+            Original request
+          </h2>
+        </div>
+
+        <p class="mt-3 text-lg leading-relaxed text-[var(--text-secondary)]">
+          Keep the client's words close while you review.
+        </p>
+      </div>
+
+      <app-highlighted-text
+        class="block rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-5 text-xl leading-9 text-[var(--text-primary)]"
+        [originalText]="originalText()"
+        [items]="result().items"
+      />
+    </aside>
+
+    <!-- REQUEST REVIEW -->
+    <div class="min-w-0">
+      <app-review-list [items]="result().items" />
+    </div>
+
+  </div>
+
+  <!-- FULL-WIDTH CLIENT QUESTIONS -->
+  <section class="mt-6 w-full min-w-0">
+    <app-questions-editor
+      [questions]="questions()"
+      [copied]="copied() === 'questions'"
+      (questionsChange)="updateQuestions($event)"
+      (copyQuestions)="copyQuestions()"
+    />
+  </section>
+
+  <!-- FULL-WIDTH DRAFT BRIEF -->
+  <section class="mt-6 w-full min-w-0">
+    <app-brief-editor
+      [brief]="brief()"
+      (briefChange)="updateBrief($event)"
+    />
+  </section>
+
+  <!-- FULL-WIDTH CLIENT CHECKLIST -->
+  <section class="mt-6 w-full min-w-0">
+    <app-checklist-editor
+      [items]="checklist()"
+      (itemsChange)="updateChecklist($event)"
+    />
+  </section>
+
+  <!-- FULL-WIDTH EXPORT PANEL -->
+  <section
+    class="mt-6 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow)] sm:p-8"
+  >
+
+    <div class="mb-6">
+      <h2 class="text-[34px] font-bold text-[var(--text-primary)]">
+        Export your project brief
+      </h2>
+
+      <p class="mt-3 text-xl leading-relaxed text-[var(--text-secondary)]">
+        Copy your prepared brief or download it in your preferred format.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+
+      <!-- START OVER -->
+      <button
+        type="button"
+        class="min-h-14 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-6 py-4 text-xl font-bold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+        (click)="startOverAndFlush()"
+      >
+        ← Start over
+      </button>
+
+      <!-- EXPORT ACTIONS -->
+      <div class="flex flex-col gap-3 xl:flex-row xl:items-center">
+
+        @if (copyError(); as message) {
+          <p class="text-xl font-semibold text-rose-600" role="alert">
+            {{ message }}
+          </p>
+        }
+
+        @if (copied() === 'brief') {
+          <p
+            class="rounded-lg bg-emerald-100 px-4 py-3 text-xl font-bold text-emerald-800"
+            role="status"
+          >
+            ✓ Copied
+          </p>
+        }
+
+        <!-- COPY BRIEF -->
+        <button
+          type="button"
+          class="min-h-14 rounded-xl bg-[var(--primary)] px-6 py-4 text-xl font-bold text-white shadow-sm transition hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          (click)="copyBrief()"
+        >
+          Copy brief
+        </button>
+
+        <!-- DOWNLOAD FORMAT -->
+        <label class="sr-only" for="download-format">
+          Download format
+        </label>
+
+        <select
+          id="download-format"
+          [value]="downloadFormat()"
+          class="min-h-14 rounded-xl border border-[var(--border)] bg-[var(--input-bg)] px-5 py-4 text-xl font-semibold text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary-soft)]"
+          (change)="onDownloadFormat($event)"
+        >
+          <option value="markdown">Markdown</option>
+          <option value="json">JSON</option>
+        </select>
+
+        <!-- DOWNLOAD FILE -->
+        <button
+          type="button"
+          class="min-h-14 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-6 py-4 text-xl font-bold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          (click)="downloadAsFile()"
+        >
+          ↓ Download as file
+        </button>
+
+      </div>
+    </div>
+
+    @if (downloadError(); as message) {
+      <p class="mt-4 text-xl font-semibold text-rose-600" role="alert">
+        {{ message }}
+      </p>
+    }
+
+  </section>
+</main>

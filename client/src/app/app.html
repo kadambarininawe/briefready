@@ -1,0 +1,264 @@
+
+<div class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300">
+
+  <!-- HEADER -->
+  <header class="mx-auto flex w-full max-w-[1800px] items-center justify-between gap-6 px-6 py-8 sm:px-12 lg:px-20">
+
+    <!-- BRAND -->
+    <div class="flex items-center gap-5">
+      <span
+        class="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary)] text-3xl font-extrabold text-white shadow-lg sm:size-24 sm:text-4xl"
+        aria-hidden="true"
+      >
+        BR
+      </span>
+
+      <div>
+        <p class="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+          BriefReady
+        </p>
+       <p class="mt-2 border-0 bg-transparent p-0 text-lg font-normal leading-relaxed text-[var(--text-secondary)] shadow-none sm:text-xl">
+  A clearer start for every project
+</p>
+      </div>
+    </div>
+
+    <!-- THEME TOGGLE -->
+    <button
+      type="button"
+      (click)="toggleTheme()"
+      class="flex min-h-12 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 text-base font-bold text-[var(--text-primary)] shadow-sm transition hover:border-[var(--primary)] hover:bg-[var(--bg-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+      [attr.aria-label]="isDarkMode() ? 'Switch to light theme' : 'Switch to dark theme'"
+      [attr.title]="isDarkMode() ? 'Switch to light theme' : 'Switch to dark theme'"
+    >
+      @if (isDarkMode()) {
+        <span aria-hidden="true">☀️</span>
+        <span class="hidden sm:inline">Light mode</span>
+      } @else {
+        <span aria-hidden="true">🌙</span>
+        <span class="hidden sm:inline">Dark mode</span>
+      }
+    </button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="mx-auto w-full max-w-[1800px] px-6 pb-24 pt-12 sm:px-12 sm:pt-16 lg:px-20">
+
+    @if (pageState() === 'input') {
+      <section class="mx-auto w-full max-w-[1600px]">
+
+        <!-- HERO -->
+        <div class="mb-14 text-center">
+
+          <p class="mb-5 flex items-center justify-center gap-3 text-base font-extrabold uppercase tracking-[0.18em] text-[var(--primary)] sm:text-lg">
+            <span class="br-neon-dot" aria-hidden="true"></span>
+            From vague to ready
+          </p>
+
+          <h1 class="text-5xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-7xl lg:text-8xl">
+            Make the ask clear<span class="br-neon-accent">.</span>
+          </h1>
+
+          <p class="mx-auto mt-7 max-w-4xl text-xl font-normal leading-relaxed text-[var(--text-secondary)] sm:text-2xl">
+  Paste the client's request and get a clearer starting point for your project.
+</p>
+        </div>
+
+        <!-- REQUEST FORM -->
+        <form
+          class="w-full rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-8 shadow-[var(--shadow)] sm:p-12 lg:p-14"
+          (submit)="analyse($event)"
+          novalidate
+        >
+
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <label for="client-request" class="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+              Client request
+            </label>
+
+   <a
+  href="#client-request"
+  class="text-xl font-bold text-[var(--primary)] underline decoration-[var(--primary)] underline-offset-4 transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4"
+  (click)="tryExample($event)"
+>
+  Try an example
+</a>
+          </div>
+
+          <textarea
+  id="client-request"
+  rows="10"
+  [value]="requestText()"
+  (input)="onTextInput($event)"
+  [disabled]="isLoading()"
+  [attr.aria-invalid]="validationMessage() ? 'true' : null"
+  aria-describedby="request-guidance request-counter"
+  aria-errormessage="input-error"
+  placeholder="Paste the client's request here..."
+class="block min-h-[460px] w-full resize-y rounded-2xl border border-[var(--border)] bg-[var(--input-bg)] px-7 py-7 text-[30px] leading-[1.8] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary-soft)] disabled:opacity-60"
+></textarea>
+
+          <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+            <p id="request-guidance" class="text-xl font-medium text-[var(--text-secondary)] sm:text-2xl">
+              Enter a client request of up to 4,000 characters.
+            </p>
+
+            <p
+              id="request-counter"
+              class="shrink-0 text-right text-xl font-bold sm:text-2xl"
+              [class.text-rose-500]="isOverLimit()"
+              [style.color]="!isOverLimit() ? 'var(--text-secondary)' : null"
+              aria-live="polite"
+            >
+              {{ requestText().length }} / 4000
+            </p>
+          </div>
+
+          @if (validationMessage(); as message) {
+            <p class="mt-4 text-base font-semibold text-[var(--danger-text)]" role="alert">
+              {{ message }}
+            </p>
+          }
+
+          @if (serverError(); as message) {
+            <p class="mt-4 text-base font-semibold text-[var(--danger-text)]" role="alert">
+              {{ message }}
+            </p>
+          }
+
+          <!-- ANALYSE BUTTON -->
+          <div class="mt-9 flex justify-end border-t border-[var(--border)] pt-7">
+            <button
+  type="submit"
+  [disabled]="!canAnalyse()"
+ class="inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-[var(--primary)] px-10 py-4 text-xl font-bold text-white shadow-md transition hover:bg-[var(--primary-hover)] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto sm:text-[22px]"
+>
+  @if (isLoading()) {
+    <span>Analysing...</span>
+  } @else {
+    <span>Analyse request</span>
+    <span class="ml-3" aria-hidden="true">→</span>
+  }
+</button>
+          </div>
+        </form>
+
+        <!-- FOOTER DESCRIPTION -->
+        <p class="mt-7 text-center text-xl font-medium leading-9 text-[var(--text-secondary)] sm:text-2xl">
+          BriefReady helps identify what to clarify before work begins.
+        </p>
+
+        <!-- SAVED BRIEFS / HISTORY -->
+        <section
+          class="mt-16 w-full rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-8 shadow-[var(--shadow)] sm:p-12 lg:p-14"
+          aria-labelledby="saved-briefs-title"
+        >
+
+          <!-- HISTORY HEADER -->
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+            <div>
+              <div class="flex items-center gap-4">
+                <span class="br-neon-dot" aria-hidden="true"></span>
+
+                <h2
+                  id="saved-briefs-title"
+                  class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl"
+                >
+                  Saved briefs
+                </h2>
+              </div>
+
+              <p class="mt-3 text-base font-medium text-[var(--text-secondary)] sm:text-2xl">
+                Your previously analysed requests, saved on this device.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              [disabled]="!savedBriefs().length"
+              class="min-h-12 rounded-xl border border-[var(--border)] px-6 py-3 text-base font-bold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:bg-[var(--bg-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
+              (click)="clearSavedBriefs()"
+            >
+              Clear all
+            </button>
+          </div>
+
+          @if (storageWarning(); as message) {
+            <p class="mt-6 rounded-xl bg-[var(--warning-bg)] px-5 py-4 text-base font-semibold text-[var(--warning-text)]" role="status">
+              {{ message }}
+            </p>
+          }
+
+          <!-- HISTORY LIST -->
+          @if (savedBriefs().length) {
+            <ul class="mt-9 divide-y divide-[var(--border)]">
+
+              @for (saved of savedBriefs(); track saved.id) {
+                <li class="flex flex-col gap-6 py-8 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+
+                  <div class="min-w-0 flex-1">
+                   <p class="break-words text-x1 font-semibold text-[var(--text-primary)] sm:text-3xl">
+  {{ saved.title }}
+</p>
+
+                    <time class="mt-3 block text-lg font-semibold text-[var(--text-secondary)] sm:text-xl">
+                      {{ formatSavedDate(saved.updatedAt) }}
+                    </time>
+                  </div>
+
+                  <div class="flex shrink-0 gap-3">
+
+                    <button
+                      type="button"
+                    class="min-h-14 rounded-xl bg-[var(--primary)] px-8 py-3 text-xl font-bold text-white shadow-sm transition hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                      (click)="openSaved(saved.id)"
+                    >
+                      Open
+                    </button>
+
+                    <button
+                      type="button"
+                      class="min-h-14 rounded-xl border border-[var(--border)] px-8 py-3 text-xl font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:bg-[var(--bg-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                      (click)="deleteSaved(saved.id)"
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+                </li>
+              }
+
+            </ul>
+          } @else {
+            <div class="mt-9 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg-secondary)] px-6 py-12 text-center">
+              <p class="text-lg font-bold text-[var(--text-primary)]">
+                No saved briefs yet
+              </p>
+              <p class="mt-3 text-base text-[var(--text-secondary)]">
+                Your analysed requests will appear here.
+              </p>
+            </div>
+          }
+
+        </section>
+      </section>
+
+    } @else if (result(); as analysis) {
+
+      <!-- RESULTS PAGE -->
+      <app-results
+        [result]="analysis"
+        [originalText]="originalText()"
+        [savedId]="savedBriefId()"
+        [storageWarning]="storageWarning()"
+        (savedChange)="refreshSavedBriefs()"
+        (storageWarningChange)="storageWarning.set($event)"
+        (startOver)="startOver()"
+      />
+
+    }
+
+  </main>
+</div>
